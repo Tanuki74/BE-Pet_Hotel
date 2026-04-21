@@ -87,12 +87,16 @@ JWT_SECRET=your-super-secret-jwt-key
 
 ### 5. Setup Database Supabase
 
-Jalankan script SQL di **Supabase SQL Editor** sesuai urutan nomor di folder:
-`database/sql/`
+Untuk menyusun tabel di Supabase, ikuti langkah ini:
 
-Contoh: 
-1. Jalankan `0001_initial_schema.sql` untuk setup awal.
-2. Jalankan file nomor berikutnya jika ada.
+1. Buka [Supabase Dashboard](https://supabase.com/dashboard) dan pilih proyek kamu.
+2. Klik ikon **SQL Editor** pada bilah sisi kiri (ikon `>_`).
+3. Klik **+ New query**.
+4. Buka file di folder `database/sql/` (mulai dari `0001_initial_schema.sql`).
+5. **Copy (Salin)** seluruh isi teks di dalam file tersebut.
+6. **Paste (Tempel)** ke dalam editor query Supabase.
+7. Klik tombol **Run** di pojok kanan bawah.
+8. Ulangi untuk file SQL dengan nomor urut berikutnya jika ada.
 
 ### 6. Jalankan Seeder Admin
 
@@ -109,9 +113,7 @@ Jika ingin menambah tabel atau mengubah kolom, **jangan mengubah file SQL yang s
 1. Buat file SQL baru di `database/sql/` dengan nomor urut berikutnya.
    Contoh: `0002_create_bookings_table.sql`
 2. Tulis perintah SQL kamu di sana.
-3. Jalankan file tersebut di Supabase.
-
-Cara ini memastikan semua developer memiliki riwayat perubahan database yang sama.
+3. Jalankan file tersebut di Supabase SQL Editor.
 
 ## Menjalankan Server
 
