@@ -1,27 +1,14 @@
 from generated import pet_hotel_pb2, pet_hotel_pb2_grpc
 from supabase import create_client, Client
-from passlib.context import CryptContext
+from app.core.security import verify_password, hash_password, create_access_token
 from jose import JWTError, jwt
 from datetime import datetime, timedelta
 import os
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-JWT_SECRET = os.getenv("JWT_SECRET", "your-secret-key")
-JWT_ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-def verify_password(plain_password, hashed_password):
-    return pwd_context.verify(plain_password, hashed_password)
-
-def create_access_token(data: dict):
-    to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 class AuthServiceServicer(pet_hotel_pb2_grpc.AuthServiceServicer):
     def Login(self, request, context):
@@ -46,6 +33,9 @@ class AuthServiceServicer(pet_hotel_pb2_grpc.AuthServiceServicer):
                     id=user["id"],
                     name=user["name"],
                     email=user["email"],
+                    role=user.get("role", ""),
+                    email_verified_at=user.get("email_verified_at", ""),
+                    image=user.get("image", ""),
                     created_at=user["created_at"],
                     updated_at=user["updated_at"]
                 )
@@ -55,12 +45,15 @@ class AuthServiceServicer(pet_hotel_pb2_grpc.AuthServiceServicer):
 
     def Register(self, request, context):
         try:
-            hashed_password = pwd_context.hash(request.password)
+            hashed_password = hash_password(request.password)
             data = {
                 "name": request.name,
                 "email": request.email,
-                "password": hashed_password
+                "password": hashed_password,
+                "role": request.role if request.role in ["admin", "customer"] else "customer",
+                "image": request.image or ""
             }
+            print(f"DEBUG REGISTER DATA: {data}")
             response = supabase.table("users").insert(data).execute()
             if response.data:
                 user = response.data[0]
@@ -71,6 +64,9 @@ class AuthServiceServicer(pet_hotel_pb2_grpc.AuthServiceServicer):
                         id=user["id"],
                         name=user["name"],
                         email=user["email"],
+                        role=user.get("role", ""),
+                        email_verified_at=user.get("email_verified_at", ""),
+                        image=user.get("image", ""),
                         created_at=user["created_at"],
                         updated_at=user["updated_at"]
                     )

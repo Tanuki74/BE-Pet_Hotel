@@ -20,49 +20,28 @@ gRPC Server (port 50051)
 Supabase Database
 ```
 
-## Teknologi
-
-| Layer | Teknologi |
-|-------|------------|
-| Frontend | Vue.js |
-| API Gateway | FastAPI |
-| Internal Comm | gRPC |
-| Database | Supabase |
-| Auth | JWT (python-jose) |
-
 ## Struktur Folder
 
 ```
 be-pet-hotel/
-├── proto/                      # Proto definition files
-│   └── user.proto
-├── generated/                  # Generated Python code (don't edit)
-│   ├── user_pb2.py            # Message classes
-│   └── user_pb2_grpc.py       # Service stubs
-├── services/                    # gRPC service implementations
-│   ├── __init__.py
-│   ├── grpc_channel.py        # gRPC channel helper
-│   ├── user_service.py        # UserService implementation
-│   └── auth_service.py        # AuthService implementation
-├── routers/                     # FastAPI REST endpoints
-│   ├── __init__.py
-│   ├── user_router.py         # /api/v1/users
-│   └── auth_router.py         # /api/v1/auth
-├── grpc_server.py              # gRPC server entry point
-├── main.py                     # FastAPI app entry point
+├── app/                        # Logika Utama Aplikasi
+│   └── core/                   # Shared Security (Hashing, JWT)
+├── proto/                      # Definisi Proto files
+├── generated/                  # Generated Python code dari Proto
+├── services/                   # Implementasi Service gRPC
+├── routers/                    # Endpoint REST FastAPI
+├── database/                   # Database files
+│   ├── sql/                    # Migration-style SQL scripts
+│   └── seeders/                # Script Seeder (Admin, dll)
+├── grpc_server.py              # Entry point gRPC server
+├── main.py                     # Entry point FastAPI gateway
 ├── requirements.txt
-└── README.md
+└── .env
 ```
-
-## Prerequisites
-
-- Python 3.9+
-- Node.js (untuk Vue.js frontend)
-- Supabase project
 
 ## Instalasi
 
-### 1. Clone & Setup Virtual Environment
+### 1. Setup Virtual Environment
 
 ```bash
 cd be-pet-hotel
@@ -83,7 +62,7 @@ python -m grpc_tools.protoc \
   -I./proto \
   --python_out=./generated \
   --grpc_python_out=./generated \
-  ./proto/user.proto
+  ./proto/pet-hotel.proto
 ```
 
 ### 4. Setup Environment Variables
@@ -91,122 +70,76 @@ python -m grpc_tools.protoc \
 Buat file `.env` di root folder:
 
 ```env
+# Server Config
+APP_HOST=0.0.0.0
+APP_PORT=8000
+FRONTEND_URL=http://localhost:5173
+
+# gRPC Config
+GRPC_HOST=localhost
+GRPC_PORT=50051
+
+# Supabase Config
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_KEY=your-anon-key
 JWT_SECRET=your-super-secret-jwt-key
 ```
 
-### 5. Buat Tabel Supabase
+### 5. Setup Database Supabase
 
-Jalankan SQL berikut di Supabase SQL Editor:
+Jalankan script SQL di **Supabase SQL Editor** sesuai urutan nomor di folder:
+`database/sql/`
 
-```sql
-CREATE TABLE users (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    name TEXT NOT NULL,
-    email TEXT UNIQUE NOT NULL,
-    password TEXT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
+Contoh: 
+1. Jalankan `0001_initial_schema.sql` untuk setup awal.
+2. Jalankan file nomor berikutnya jika ada.
 
--- Enable Row Level Security
-ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+### 6. Jalankan Seeder Admin
 
--- Public read untuk authenticated users
-CREATE POLICY "Public users read" ON users FOR SELECT USING (true);
--- Insert hanya dari backend
-CREATE POLICY "Backend insert" ON users FOR INSERT WITH CHECK (true);
--- Update hanya pemilik data
-CREATE POLICY "Users update own data" ON users FOR UPDATE USING (true);
--- Delete hanya pemilik data
-CREATE POLICY "Users delete own data" ON users FOR DELETE USING (true);
+Untuk membuat akun admin pertama kali:
+
+```bash
+python database/seeders/admin_seeder.py
 ```
+
+## Development: Menambah Database Baru
+
+Jika ingin menambah tabel atau mengubah kolom, **jangan mengubah file SQL yang sudah ada**. Ikuti langkah ini:
+
+1. Buat file SQL baru di `database/sql/` dengan nomor urut berikutnya.
+   Contoh: `0002_create_bookings_table.sql`
+2. Tulis perintah SQL kamu di sana.
+3. Jalankan file tersebut di Supabase.
+
+Cara ini memastikan semua developer memiliki riwayat perubahan database yang sama.
 
 ## Menjalankan Server
 
 ### Terminal 1 — gRPC Server
-
 ```bash
 python grpc_server.py
 ```
 
-### Terminal 2 — FastAPI
-
+### Terminal 2 — FastAPI Gateway
 ```bash
 uvicorn main:app --reload --port 8000
 ```
 
-### Akses API
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `http://localhost:8000/health` | GET | Health check |
-| `http://localhost:8000/docs` | GET | Swagger UI |
-| `http://localhost:8000/api/v1/users` | GET | List users |
-| `http://localhost:8000/api/v1/users/{id}` | GET | Get user |
-| `http://localhost:8000/api/v1/users` | POST | Create user |
-| `http://localhost:8000/api/v1/users/{id}` | PUT | Update user |
-| `http://localhost:8000/api/v1/users/{id}` | DELETE | Delete user |
-| `http://localhost:8000/api/v1/auth/register` | POST | Register |
-| `http://localhost:8000/api/v1/auth/login` | POST | Login |
-| `http://localhost:8000/api/v1/auth/refresh` | POST | Refresh token |
-| `http://localhost:8000/api/v1/auth/validate` | POST | Validate token |
-
 ## API Examples
 
-### Register
-
+### Register Account
 ```bash
 curl -X POST http://localhost:8000/api/v1/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"name": "John Doe", "email": "john@example.com", "password": "secret123"}'
+  -d '{"name": "User Baru", "email": "user@example.com", "password": "password123", "role": "customer"}'
 ```
 
 ### Login
-
 ```bash
 curl -X POST http://localhost:8000/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email": "john@example.com", "password": "secret123"}'
+  -d '{"email": "admin@example.com", "password": "password"}'
 ```
-
-### Get User
-
-```bash
-curl http://localhost:8000/api/v1/users/user-id-here \
-  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
-```
-
-### Create User
-
-```bash
-curl -X POST http://localhost:8000/api/v1/users \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Jane Doe", "email": "jane@example.com", "password": "secret456"}'
-```
-
-## Development
-
-### Format Code
-
-```bash
-black .
-```
-
-### Type Check
-
-```bash
-mypy .
-```
-
-## Production Deployment
-
-1. Set environment variables production
-2. Jalankan gRPC server sebagai systemd service
-3. Jalankan FastAPI dengan uvicorn/gunicorn
-4. Setup reverse proxy (nginx) untuk SSL termination
 
 ## License
-
 ISC

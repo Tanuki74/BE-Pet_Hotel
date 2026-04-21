@@ -24,8 +24,11 @@ message User {
   string id = 1;
   string name = 2;
   string email = 3;
-  string created_at = 4;
-  string updated_at = 5;
+  string role = 4;
+  string email_verified_at = 5;
+  string image = 6;
+  string created_at = 7;
+  string updated_at = 8;
 }
 
 message GetUserRequest {
@@ -42,6 +45,8 @@ message CreateUserRequest {
   string name = 1;
   string email = 2;
   string password = 3;
+  string role = 4;
+  string image = 5;
 }
 
 message CreateUserResponse {
@@ -67,6 +72,8 @@ message UpdateUserRequest {
   string id = 1;
   string name = 2;
   string email = 3;
+  string role = 4;
+  string image = 5;
 }
 
 message UpdateUserResponse {
@@ -112,6 +119,8 @@ message RegisterRequest {
   string name = 1;
   string email = 2;
   string password = 3;
+  string role = 4;
+  string image = 5;
 }
 
 message RegisterResponse {

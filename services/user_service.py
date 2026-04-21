@@ -1,6 +1,6 @@
-from concurrent import futures
 from generated import pet_hotel_pb2, pet_hotel_pb2_grpc
 from supabase import create_client, Client
+from app.core.security import hash_password
 import os
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
@@ -20,6 +20,9 @@ class UserServiceServicer(pet_hotel_pb2_grpc.UserServiceServicer):
                         id=user["id"],
                         name=user["name"],
                         email=user["email"],
+                        role=user.get("role", ""),
+                        email_verified_at=user.get("email_verified_at", ""),
+                        image=user.get("image", ""),
                         created_at=user["created_at"],
                         updated_at=user["updated_at"]
                     )
@@ -30,10 +33,13 @@ class UserServiceServicer(pet_hotel_pb2_grpc.UserServiceServicer):
 
     def CreateUser(self, request, context):
         try:
+            hashed_password = hash_password(request.password)
             data = {
                 "name": request.name,
                 "email": request.email,
-                "password": request.password 
+                "password": hashed_password,
+                "role": request.role if request.role in ["admin", "customer"] else "customer",
+                "image": request.image or ""
             }
             response = supabase.table("users").insert(data).execute()
             if response.data:
@@ -45,6 +51,9 @@ class UserServiceServicer(pet_hotel_pb2_grpc.UserServiceServicer):
                         id=user["id"],
                         name=user["name"],
                         email=user["email"],
+                        role=user.get("role", ""),
+                        email_verified_at=user.get("email_verified_at", ""),
+                        image=user.get("image", ""),
                         created_at=user["created_at"],
                         updated_at=user["updated_at"]
                     )
@@ -62,6 +71,9 @@ class UserServiceServicer(pet_hotel_pb2_grpc.UserServiceServicer):
                     id=u["id"],
                     name=u["name"],
                     email=u["email"],
+                    role=u.get("role", ""),
+                    email_verified_at=u.get("email_verified_at", ""),
+                    image=u.get("image", ""),
                     created_at=u["created_at"],
                     updated_at=u["updated_at"]
                 )
@@ -79,7 +91,14 @@ class UserServiceServicer(pet_hotel_pb2_grpc.UserServiceServicer):
 
     def UpdateUser(self, request, context):
         try:
-            data = {"name": request.name, "email": request.email}
+            data = {
+                "name": request.name, 
+                "email": request.email,
+                "role": request.role,
+                "image": request.image
+            }
+            # Filter out empty strings if we don't want to overwrite with empty
+            data = {k: v for k, v in data.items() if v}
             response = supabase.table("users").update(data).eq("id", request.id).execute()
             if response.data:
                 user = response.data[0]
@@ -90,6 +109,9 @@ class UserServiceServicer(pet_hotel_pb2_grpc.UserServiceServicer):
                         id=user["id"],
                         name=user["name"],
                         email=user["email"],
+                        role=user.get("role", ""),
+                        email_verified_at=user.get("email_verified_at", ""),
+                        image=user.get("image", ""),
                         created_at=user["created_at"],
                         updated_at=user["updated_at"]
                     )

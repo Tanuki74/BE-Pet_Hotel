@@ -10,6 +10,9 @@ class UserResponse(BaseModel):
     id: str
     name: str
     email: str
+    role: Optional[str] = None
+    email_verified_at: Optional[str] = None
+    image: Optional[str] = None
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
 
@@ -17,10 +20,14 @@ class CreateUserRequest(BaseModel):
     name: str
     email: str
     password: str = Field(..., min_length=8, max_length=72)
+    role: Optional[str] = "customer"
+    image: Optional[str] = None
 
 class UpdateUserRequest(BaseModel):
     name: Optional[str] = None
     email: Optional[str] = None
+    role: Optional[str] = None
+    image: Optional[str] = None
 
 @router.get("/{user_id}", response_model=UserResponse)
 async def get_user(user_id: str):
@@ -32,6 +39,9 @@ async def get_user(user_id: str):
         "id": response.user.id,
         "name": response.user.name,
         "email": response.user.email,
+        "role": response.user.role,
+        "email_verified_at": response.user.email_verified_at,
+        "image": response.user.image,
         "created_at": response.user.created_at,
         "updated_at": response.user.updated_at
     }
@@ -42,7 +52,9 @@ async def create_user(payload: CreateUserRequest):
     response = stub.CreateUser(pet_hotel_pb2.CreateUserRequest(
         name=payload.name,
         email=payload.email,
-        password=payload.password
+        password=payload.password,
+        role=payload.role or "customer",
+        image=payload.image or ""
     ))
     if not response.success:
         raise HTTPException(status_code=400, detail=response.message)
@@ -50,6 +62,9 @@ async def create_user(payload: CreateUserRequest):
         "id": response.user.id,
         "name": response.user.name,
         "email": response.user.email,
+        "role": response.user.role,
+        "email_verified_at": response.user.email_verified_at,
+        "image": response.user.image,
         "created_at": response.user.created_at,
         "updated_at": response.user.updated_at
     }
@@ -66,6 +81,9 @@ async def list_users(page: int = 1, limit: int = 10):
                 "id": u.id,
                 "name": u.name,
                 "email": u.email,
+                "role": u.role,
+                "email_verified_at": u.email_verified_at,
+                "image": u.image,
                 "created_at": u.created_at,
                 "updated_at": u.updated_at
             } for u in response.users
@@ -81,7 +99,9 @@ async def update_user(user_id: str, payload: UpdateUserRequest):
     response = stub.UpdateUser(pet_hotel_pb2.UpdateUserRequest(
         id=user_id,
         name=payload.name or "",
-        email=payload.email or ""
+        email=payload.email or "",
+        role=payload.role or "",
+        image=payload.image or ""
     ))
     if not response.success:
         raise HTTPException(status_code=400, detail=response.message)
@@ -89,6 +109,9 @@ async def update_user(user_id: str, payload: UpdateUserRequest):
         "id": response.user.id,
         "name": response.user.name,
         "email": response.user.email,
+        "role": response.user.role,
+        "email_verified_at": response.user.email_verified_at,
+        "image": response.user.image,
         "created_at": response.user.created_at,
         "updated_at": response.user.updated_at
     }

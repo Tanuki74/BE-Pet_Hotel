@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
+from typing import Optional
 from services.grpc_channel import get_auth_stub
 from generated import pet_hotel_pb2
 
@@ -13,11 +14,18 @@ class RegisterRequest(BaseModel):
     name: str
     email: str
     password: str = Field(..., min_length=8, max_length=72)
+    role: Optional[str] = "customer"
+    image: Optional[str] = None
 
 class UserResponse(BaseModel):
     id: str
     name: str
     email: str
+    role: Optional[str] = None
+    email_verified_at: Optional[str] = None
+    image: Optional[str] = None
+    created_at: Optional[str] = None
+    updated_at: Optional[str] = None
 
 class LoginResponse(BaseModel):
     success: bool
@@ -43,6 +51,9 @@ async def login(payload: LoginRequest):
             "id": response.user.id,
             "name": response.user.name,
             "email": response.user.email,
+            "role": response.user.role,
+            "email_verified_at": response.user.email_verified_at,
+            "image": response.user.image,
             "created_at": response.user.created_at,
             "updated_at": response.user.updated_at
         }
@@ -54,7 +65,9 @@ async def register(payload: RegisterRequest):
     response = stub.Register(pet_hotel_pb2.RegisterRequest(
         name=payload.name,
         email=payload.email,
-        password=payload.password
+        password=payload.password,
+        role=payload.role or "customer",
+        image=payload.image or ""
     ))
     if not response.success:
         raise HTTPException(status_code=400, detail=response.message)
@@ -65,6 +78,9 @@ async def register(payload: RegisterRequest):
             "id": response.user.id,
             "name": response.user.name,
             "email": response.user.email,
+            "role": response.user.role,
+            "email_verified_at": response.user.email_verified_at,
+            "image": response.user.image,
             "created_at": response.user.created_at,
             "updated_at": response.user.updated_at
         }
