@@ -1,0 +1,110 @@
+from generated import pet_hotel_pb2, pet_hotel_pb2_grpc
+from supabase import create_client, Client
+from passlib.context import CryptContext
+from jose import JWTError, jwt
+from datetime import datetime, timedelta
+import os
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+JWT_SECRET = os.getenv("JWT_SECRET", "your-secret-key")
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
+
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
+
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+class AuthServiceServicer(pet_hotel_pb2_grpc.AuthServiceServicer):
+    def Login(self, request, context):
+        try:
+            response = supabase.table("users").select("*").eq("email", request.email).execute()
+            if not response.data:
+                return pet_hotel_pb2.LoginResponse(success=False, message="Invalid credentials")
+
+            user = response.data[0]
+            if not verify_password(request.password, user.get("password", "")):
+                return pet_hotel_pb2.LoginResponse(success=False, message="Invalid credentials")
+
+            access_token = create_access_token({"sub": user["id"]})
+            refresh_token = create_access_token({"sub": user["id"], "type": "refresh"})
+
+            return pet_hotel_pb2.LoginResponse(
+                success=True,
+                message="Login successful",
+                access_token=access_token,
+                refresh_token=refresh_token,
+                user=pet_hotel_pb2.User(
+                    id=user["id"],
+                    name=user["name"],
+                    email=user["email"],
+                    created_at=user["created_at"],
+                    updated_at=user["updated_at"]
+                )
+            )
+        except Exception as e:
+            return pet_hotel_pb2.LoginResponse(success=False, message=str(e))
+
+    def Register(self, request, context):
+        try:
+            hashed_password = pwd_context.hash(request.password)
+            data = {
+                "name": request.name,
+                "email": request.email,
+                "password": hashed_password
+            }
+            response = supabase.table("users").insert(data).execute()
+            if response.data:
+                user = response.data[0]
+                return pet_hotel_pb2.RegisterResponse(
+                    success=True,
+                    message="User registered",
+                    user=pet_hotel_pb2.User(
+                        id=user["id"],
+                        name=user["name"],
+                        email=user["email"],
+                        created_at=user["created_at"],
+                        updated_at=user["updated_at"]
+                    )
+                )
+            return pet_hotel_pb2.RegisterResponse(success=False, message="Registration failed")
+        except Exception as e:
+            print(f"DEBUG ERROR REGISTRATION: {e}")
+            return pet_hotel_pb2.RegisterResponse(success=False, message=str(e))
+
+    def ValidateToken(self, request, context):
+        try:
+            payload = jwt.decode(request.token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+            user_id = payload.get("sub")
+            if user_id is None:
+                return pet_hotel_pb2.ValidateTokenResponse(success=False, is_valid=False)
+            return pet_hotel_pb2.ValidateTokenResponse(success=True, user_id=user_id, is_valid=True)
+        except JWTError:
+            return pet_hotel_pb2.ValidateTokenResponse(success=False, is_valid=False)
+
+    def RefreshToken(self, request, context):
+        try:
+            payload = jwt.decode(request.refresh_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+            user_id = payload.get("sub")
+            if user_id is None:
+                return pet_hotel_pb2.RefreshTokenResponse(success=False, message="Invalid refresh token")
+
+            new_access_token = create_access_token({"sub": user_id})
+            new_refresh_token = create_access_token({"sub": user_id, "type": "refresh"})
+
+            return pet_hotel_pb2.RefreshTokenResponse(
+                success=True,
+                message="Token refreshed",
+                access_token=new_access_token,
+                refresh_token=new_refresh_token
+            )
+        except JWTError:
+            return pet_hotel_pb2.RefreshTokenResponse(success=False, message="Invalid refresh token")
