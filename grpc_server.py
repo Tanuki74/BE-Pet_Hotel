@@ -15,9 +15,10 @@ def serve():
     pet_hotel_pb2_grpc.add_UserServiceServicer_to_server(UserServiceServicer(), server)
     pet_hotel_pb2_grpc.add_AuthServiceServicer_to_server(AuthServiceServicer(), server)
 
-    server.add_insecure_port('[::]:50051')
+    grpc_port = os.getenv("GRPC_PORT")
+    server.add_insecure_port(f'[::]:{grpc_port}')
     server.start()
-    print("gRPC Server started on port 50051")
+    print(f"gRPC Server started on port {grpc_port}")
     server.wait_for_termination()
 
 if __name__ == "__main__":
