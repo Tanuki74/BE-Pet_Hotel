@@ -60,8 +60,10 @@ Jika kamu atau developer lain ingin menambah tabel atau mengubah kolom:
 
 ### 1. Generate Proto Code (Jika ada perubahan .proto)
 ```bash
-python -m grpc_tools.protoc -I./proto --python_out=./generated --grpc_python_out=./generated ./proto/pet-hotel.proto
+python -m grpc_tools.protoc -I./proto --python_out=./generated --pyi_out=./generated --grpc_python_out=./generated ./proto/pet-hotel.proto ./proto/booking.proto ./proto/report.proto ./proto/room_view.proto
 ```
+
+Jika muncul error import seperti `No module named 'booking_pb2'`, ubah import di file `generated/*_pb2_grpc.py` dari `import xxx_pb2` menjadi `from generated import xxx_pb2`.
 
 ### 2. Jalankan Seeder Admin
 ```bash
