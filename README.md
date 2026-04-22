@@ -7,75 +7,97 @@ gRPC Backend dengan FastAPI sebagai API Gateway dan Supabase sebagai database.
 ```text
 be-pet-hotel/
 ├── app/                        # Logika Utama Aplikasi (Core, Hashing, JWT)
-├── proto/                      # Definisi Proto files
-├── generated/                  # Generated Python code dari Proto
-├── services/                   # Implementasi Service gRPC
-├── routers/                    # Endpoint REST FastAPI
-├── supabase/
-│   └── migrations/             # SQL Migrations (Gunakan Supabase CLI)
-├── database/                   # Database helpers
-│   └── seeders/                # Script Seeder (Admin, dll)
-├── grpc_server.py              # Entry point gRPC server
-├── main.py                     # Entry point FastAPI gateway
-└── .env
+├── proto/                      # Definisi Proto files (.proto)
+├── generated/                  # Auto-generated Python code dari Proto
+├── services/                   # Implementasi Business Logic (gRPC Servicer)
+├── routers/                    # Endpoint REST (FastAPI)
+├── supabase/                   # Database Migrations & Config
+├── grpc_server.py              # Entry point gRPC server (Port 50051)
+├── main.py                     # Entry point FastAPI gateway (Port 8000)
+└── .env                        # Environment variables
 ```
 
-## Instalasi & Setup
+---
 
-### 1. Setup Virtual Environment & Deps
+## 🛠 Instalasi & Setup
+
+### 1. Setup Virtual Environment
 ```bash
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Konfigurasi Environment (`.env`)
-Salin file `.env.example` menjadi `.env` dan isi dengan kredensial Supabase kamu.
+### 2. Konfigurasi Environment
+Salin `.env.example` menjadi `.env` dan isi kredensial Supabase serta port yang diperlukan.
 
 ---
 
-## Manajemen Database (Supabase CLI)
+## 🚀 Workflow: Menambah Fitur Baru (End-to-End)
 
-Kami merekomendasikan penggunaan **Supabase CLI** agar sinkronisasi database lebih otomatis dan teracak di Git (Migration-based).
+Ikuti langkah-langkah ini untuk menambah endpoint baru ke dalam proyek:
 
-### A. Setup Awal (Hanya Sekali)
-1. Install CLI: `npm install supabase --save-dev`
-2. Login: `npx supabase login`
-3. Link Project: `npx supabase link --project-ref <id-proyek-kamu>`
+### Langkah 1: Database Migration (Jika butuh tabel baru)
+Buat migrasi baru untuk membuat tabel di Supabase:
+```bash
+npx supabase migration new create_example_table
+# Isi file SQL di folder supabase/migrations/
+npx supabase db push
+```
 
-### B. Cara Update Database (Migration)
-Jika kamu atau developer lain ingin menambah tabel atau mengubah kolom:
-1. Buat file SQL baru di folder `supabase/migrations/`.
-   Format nama: `YYYYMMDDHHMMSS_nama_perubahan.sql` 
-   (Contoh: `20260421100000_create_bookings.sql`)
-2. Jalankan perintah sinkronisasi:
-   ```bash
-   npx supabase db push
-   ```
-   *Perintah ini akan mendeteksi file SQL baru dan menjalankannya ke database Supabase kamu.*
+### Langkah 2: Definisikan Proto
+Buat atau update file di folder `proto/` (misal: `example.proto`). Tentukan `service` dan `message` yang dibutuhkan.
+
+### Langkah 3: Generate Python Code
+Gunakan perintah ini untuk men-generate ulang semua file proto:
+```bash
+python -m grpc_tools.protoc -I./proto --python_out=./generated --grpc_python_out=./generated ./proto/*.proto
+```
+
+### Langkah 4: Implementasi Service (gRPC)
+Buat file baru di `services/example_service.py`. Implementasikan logika bisnis dengan mewarisi kelas dari folder `generated`.
+
+### Langkah 5: Registrasi Service di gRPC Server
+Buka `grpc_server.py`, import service baru kamu, dan tambahkan ke server:
+```python
+# grpc_server.py
+from services.example_service import ExampleServiceServicer
+...
+example_pb2_grpc.add_ExampleServiceServicer_to_server(ExampleServiceServicer(), server)
+```
+
+### Langkah 6: Buat Router FastAPI
+Buat file di `routers/example_router.py`. Buat endpoint REST yang memanggil gRPC service tersebut menggunakan gRPC stub.
+
+### Langkah 7: Registrasi Router di Main App
+Buka `main.py` dan daftarkan router baru:
+```python
+# main.py
+from routers.example_router import router as example_router
+...
+app.include_router(example_router)
+```
 
 ---
 
-## Menjalankan Server
+## 🖥 Menjalankan Proyek
 
-### 1. Generate Proto Code (Jika ada perubahan .proto)
-```bash
-python -m grpc_tools.protoc -I./proto --python_out=./generated --pyi_out=./generated --grpc_python_out=./generated ./proto/pet-hotel.proto ./proto/booking.proto ./proto/report.proto ./proto/room_view.proto
-```
+Pastikan gRPC server berjalan sebelum menjalankan FastAPI gateway.
 
-Jika muncul error import seperti `No module named 'booking_pb2'`, ubah import di file `generated/*_pb2_grpc.py` dari `import xxx_pb2` menjadi `from generated import xxx_pb2`.
+1.  **Terminal 1 (gRPC Server):**
+    ```bash
+    python grpc_server.py
+    ```
+2.  **Terminal 2 (FastAPI Gateway):**
+    ```bash
+    uvicorn main:app --reload --port 8000
+    ```
 
-### 2. Jalankan Seeder Admin
-```bash
-python database/seeders/admin_seeder.py
-```
+**Dokumentasi API:** Buka [http://localhost:8000/docs](http://localhost:8000/docs) setelah server berjalan.
 
-### 3. Jalankan Server
-- **Terminal 1 (gRPC):** `python grpc_server.py`
-- **Terminal 2 (API Gateway):** `uvicorn main:app --reload --port 8000`
+---
 
-## API Documentation
-Akses Swagger UI di: `http://localhost:8000/docs`
-
-## License
-ISC
+## 📝 Best Practices
+- **Proto Naming**: Gunakan `PascalCase` untuk Message dan `snake_case` untuk field.
+- **Migration**: Jangan mengubah file migrasi yang sudah di-push (Remote). Gunakan `migration new` untuk perubahan baru.
+- **Generated Files**: Jangan mengedit file di folder `generated/` secara manual.

@@ -21,8 +21,15 @@ class AuthServiceServicer(pet_hotel_pb2_grpc.AuthServiceServicer):
             if not verify_password(request.password, user.get("password", "")):
                 return pet_hotel_pb2.LoginResponse(success=False, message="Invalid credentials")
 
-            access_token = create_access_token({"sub": user["id"]})
-            refresh_token = create_access_token({"sub": user["id"], "type": "refresh"})
+            access_token = create_access_token({
+                "sub": user["id"],
+                "role": user.get("role", "customer"),
+                "email": user["email"]
+            })
+            refresh_token = create_access_token({
+                "sub": user["id"],
+                "type": "refresh"
+            })
 
             return pet_hotel_pb2.LoginResponse(
                 success=True,
@@ -93,8 +100,19 @@ class AuthServiceServicer(pet_hotel_pb2_grpc.AuthServiceServicer):
             if user_id is None:
                 return pet_hotel_pb2.RefreshTokenResponse(success=False, message="Invalid refresh token")
 
-            new_access_token = create_access_token({"sub": user_id})
-            new_refresh_token = create_access_token({"sub": user_id, "type": "refresh"})
+            # Fetch user to get current role
+            user_response = supabase.table("users").select("role", "email").eq("id", user_id).execute()
+            user_data = user_response.data[0] if user_response.data else {}
+            
+            new_access_token = create_access_token({
+                "sub": user_id,
+                "role": user_data.get("role", "customer"),
+                "email": user_data.get("email", "")
+            })
+            new_refresh_token = create_access_token({
+                "sub": user_id, 
+                "type": "refresh"
+            })
 
             return pet_hotel_pb2.RefreshTokenResponse(
                 success=True,
