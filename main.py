@@ -9,8 +9,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers.user_router import router as user_router
 from routers.auth_router import router as auth_router
+from routers.room_router import router as room_router
 
 app = FastAPI(
+
     title="IAETubes API",
     description="gRPC Backend with FastAPI Gateway",
     version="1.0.0"
@@ -26,6 +28,8 @@ app.add_middleware(
 
 app.include_router(user_router)
 app.include_router(auth_router)
+app.include_router(room_router)
+
 
 @app.get("/health")
 async def health_check():

@@ -12,3 +12,6 @@ def get_user_stub():
 
 def get_auth_stub():
     return pet_hotel_pb2_grpc.AuthServiceStub(get_grpc_channel())
+
+def get_room_stub():
+    return pet_hotel_pb2_grpc.RoomServiceStub(get_grpc_channel())

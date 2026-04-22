@@ -492,3 +492,259 @@ class AuthService(object):
             timeout,
             metadata,
             _registered_method=True)
+
+
+class RoomServiceStub(object):
+    """=====================
+    Room Service
+    =====================
+
+    """
+
+    def __init__(self, channel):
+        """Constructor.
+
+        Args:
+            channel: A grpc.Channel.
+        """
+        self.GetRoom = channel.unary_unary(
+                '/iaetubes.RoomService/GetRoom',
+                request_serializer=pet__hotel__pb2.GetRoomRequest.SerializeToString,
+                response_deserializer=pet__hotel__pb2.GetRoomResponse.FromString,
+                _registered_method=True)
+        self.CreateRoom = channel.unary_unary(
+                '/iaetubes.RoomService/CreateRoom',
+                request_serializer=pet__hotel__pb2.CreateRoomRequest.SerializeToString,
+                response_deserializer=pet__hotel__pb2.GetRoomResponse.FromString,
+                _registered_method=True)
+        self.ListRooms = channel.unary_unary(
+                '/iaetubes.RoomService/ListRooms',
+                request_serializer=pet__hotel__pb2.ListRoomsRequest.SerializeToString,
+                response_deserializer=pet__hotel__pb2.ListRoomsResponse.FromString,
+                _registered_method=True)
+        self.UpdateRoom = channel.unary_unary(
+                '/iaetubes.RoomService/UpdateRoom',
+                request_serializer=pet__hotel__pb2.UpdateRoomRequest.SerializeToString,
+                response_deserializer=pet__hotel__pb2.GetRoomResponse.FromString,
+                _registered_method=True)
+        self.DeleteRoom = channel.unary_unary(
+                '/iaetubes.RoomService/DeleteRoom',
+                request_serializer=pet__hotel__pb2.DeleteRoomRequest.SerializeToString,
+                response_deserializer=pet__hotel__pb2.DeleteRoomResponse.FromString,
+                _registered_method=True)
+
+
+class RoomServiceServicer(object):
+    """=====================
+    Room Service
+    =====================
+
+    """
+
+    def GetRoom(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def CreateRoom(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListRooms(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def UpdateRoom(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def DeleteRoom(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+
+def add_RoomServiceServicer_to_server(servicer, server):
+    rpc_method_handlers = {
+            'GetRoom': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetRoom,
+                    request_deserializer=pet__hotel__pb2.GetRoomRequest.FromString,
+                    response_serializer=pet__hotel__pb2.GetRoomResponse.SerializeToString,
+            ),
+            'CreateRoom': grpc.unary_unary_rpc_method_handler(
+                    servicer.CreateRoom,
+                    request_deserializer=pet__hotel__pb2.CreateRoomRequest.FromString,
+                    response_serializer=pet__hotel__pb2.GetRoomResponse.SerializeToString,
+            ),
+            'ListRooms': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListRooms,
+                    request_deserializer=pet__hotel__pb2.ListRoomsRequest.FromString,
+                    response_serializer=pet__hotel__pb2.ListRoomsResponse.SerializeToString,
+            ),
+            'UpdateRoom': grpc.unary_unary_rpc_method_handler(
+                    servicer.UpdateRoom,
+                    request_deserializer=pet__hotel__pb2.UpdateRoomRequest.FromString,
+                    response_serializer=pet__hotel__pb2.GetRoomResponse.SerializeToString,
+            ),
+            'DeleteRoom': grpc.unary_unary_rpc_method_handler(
+                    servicer.DeleteRoom,
+                    request_deserializer=pet__hotel__pb2.DeleteRoomRequest.FromString,
+                    response_serializer=pet__hotel__pb2.DeleteRoomResponse.SerializeToString,
+            ),
+    }
+    generic_handler = grpc.method_handlers_generic_handler(
+            'iaetubes.RoomService', rpc_method_handlers)
+    server.add_generic_rpc_handlers((generic_handler,))
+    server.add_registered_method_handlers('iaetubes.RoomService', rpc_method_handlers)
+
+
+ # This class is part of an EXPERIMENTAL API.
+class RoomService(object):
+    """=====================
+    Room Service
+    =====================
+
+    """
+
+    @staticmethod
+    def GetRoom(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/iaetubes.RoomService/GetRoom',
+            pet__hotel__pb2.GetRoomRequest.SerializeToString,
+            pet__hotel__pb2.GetRoomResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CreateRoom(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/iaetubes.RoomService/CreateRoom',
+            pet__hotel__pb2.CreateRoomRequest.SerializeToString,
+            pet__hotel__pb2.GetRoomResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListRooms(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/iaetubes.RoomService/ListRooms',
+            pet__hotel__pb2.ListRoomsRequest.SerializeToString,
+            pet__hotel__pb2.ListRoomsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def UpdateRoom(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/iaetubes.RoomService/UpdateRoom',
+            pet__hotel__pb2.UpdateRoomRequest.SerializeToString,
+            pet__hotel__pb2.GetRoomResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DeleteRoom(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/iaetubes.RoomService/DeleteRoom',
+            pet__hotel__pb2.DeleteRoomRequest.SerializeToString,
+            pet__hotel__pb2.DeleteRoomResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)

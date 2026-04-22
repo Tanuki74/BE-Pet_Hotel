@@ -150,3 +150,78 @@ message RefreshTokenResponse {
   string access_token = 3;
   string refresh_token = 4;
 }
+
+// =====================
+// Room Service
+// =====================
+
+service RoomService {
+  rpc GetRoom(GetRoomRequest) returns (GetRoomResponse);
+  rpc CreateRoom(CreateRoomRequest) returns (GetRoomResponse);
+  rpc ListRooms(ListRoomsRequest) returns (ListRoomsResponse);
+  rpc UpdateRoom(UpdateRoomRequest) returns (GetRoomResponse);
+  rpc DeleteRoom(DeleteRoomRequest) returns (DeleteRoomResponse);
+}
+
+message Room {
+  string id = 1;
+  string room_number = 2;
+  string type = 3;
+  double price = 4;
+  string status = 5;
+  string description = 6;
+  string image = 7;
+  string created_at = 8;
+  string updated_at = 9;
+}
+
+message GetRoomRequest {
+  string id = 1;
+}
+
+message GetRoomResponse {
+  bool success = 1;
+  string message = 2;
+  Room room = 3;
+}
+
+message CreateRoomRequest {
+  string room_number = 1;
+  string type = 2;
+  double price = 3;
+  string status = 4;
+  string description = 5;
+  string image = 6;
+}
+
+message ListRoomsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message ListRoomsResponse {
+  bool success = 1;
+  repeated Room rooms = 2;
+  int32 total = 3;
+  int32 page = 4;
+  int32 limit = 5;
+}
+
+message UpdateRoomRequest {
+  string id = 1;
+  string room_number = 2;
+  string type = 3;
+  double price = 4;
+  string status = 5;
+  string description = 6;
+  string image = 7;
+}
+
+message DeleteRoomRequest {
+  string id = 1;
+}
+
+message DeleteRoomResponse {
+  bool success = 1;
+  string message = 2;
+}
