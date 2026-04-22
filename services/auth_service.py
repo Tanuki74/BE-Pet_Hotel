@@ -1,6 +1,6 @@
 from generated import pet_hotel_pb2, pet_hotel_pb2_grpc
 from supabase import create_client, Client
-from app.core.security import verify_password, hash_password, create_access_token
+from app.core.security import verify_password, hash_password, create_access_token, JWT_SECRET, JWT_ALGORITHM
 from jose import JWTError, jwt
 from datetime import datetime, timedelta
 import os
