@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package room_view;
+
+// =====================================================
+// ROOM VIEW SERVICE - Fitur 3 Customer (Lihat Kamar)
+// =====================================================
+service RoomViewService {
+  rpc GetAvailableRooms (GetRoomsRequest) returns (RoomListResponse);
+  rpc GetRoomById (RoomIdRequest) returns (RoomResponse);
+}
+
+message GetRoomsRequest {
+  string pet_type = 1;     // optional: cat|dog|bird|all
+  double min_price = 2;    // optional
+  double max_price = 3;    // optional
+  string sort_by = 4;      // optional: price_asc|price_desc
+}
+
+message RoomIdRequest {
+  string id = 1;
+}
+
+message Room {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  int32 capacity = 4;
+  double price_per_day = 5;
+  string pet_type = 6;
+  repeated string facilities = 7;
+  repeated string photos = 8;
+  bool is_available = 9;
+  string status = 10;
+  string created_at = 11;
+}
+
+message RoomResponse {
+  bool success = 1;
+  string message = 2;
+  Room data = 3;
+}
+
+message RoomListResponse {
+  bool success = 1;
+  string message = 2;
+  int32 count = 3;
+  repeated Room data = 4;
+}

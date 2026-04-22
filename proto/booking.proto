@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package booking;
+
+// =====================================================
+// BOOKING SERVICE - Fitur 4 Admin (Approve/Reject)
+// =====================================================
+service BookingService {
+  // Customer
+  rpc CreateBooking (CreateBookingRequest) returns (BookingResponse);
+  rpc GetMyBookings (GetMyBookingsRequest) returns (BookingListResponse);
+  rpc CancelBooking (BookingIdRequest) returns (BookingResponse);
+
+  // Admin - FITUR 4
+  rpc GetAllBookings (GetAllBookingsRequest) returns (BookingListResponse);
+  rpc GetPendingBookings (EmptyRequest) returns (BookingListResponse);
+  rpc ApproveBooking (ApproveBookingRequest) returns (BookingResponse);
+  rpc RejectBooking (RejectBookingRequest) returns (BookingResponse);
+  rpc UpdateBookingStatus (UpdateStatusRequest) returns (BookingResponse);
+  rpc GetBookingById (BookingIdRequest) returns (BookingResponse);
+}
+
+// Messages
+message EmptyRequest {}
+
+message AdditionalService {
+  string service_id = 1;
+  string service_name = 2;
+  double price = 3;
+}
+
+message Booking {
+  string id = 1;
+  string customer_id = 2;
+  string customer_name = 3;
+  string customer_email = 4;
+  string pet_id = 5;
+  string pet_name = 6;
+  string pet_type = 7;
+  string room_id = 8;
+  string room_name = 9;
+  string check_in_date = 10;
+  string check_out_date = 11;
+  int32 total_days = 12;
+  double price_per_day = 13;
+  repeated AdditionalService additional_services = 14;
+  double total_price = 15;
+  string special_notes = 16;
+  string status = 17;         // pending|approved|rejected|checked_in|checked_out|cancelled
+  string rejection_reason = 18;
+  string approved_by = 19;
+  string approved_at = 20;
+  string payment_status = 21; // unpaid|paid|refunded
+  string created_at = 22;
+  string updated_at = 23;
+}
+
+message CreateBookingRequest {
+  string customer_id = 1;
+  string customer_name = 2;
+  string customer_email = 3;
+  string pet_id = 4;
+  string pet_name = 5;
+  string pet_type = 6;
+  string room_id = 7;
+  string room_name = 8;
+  double price_per_day = 9;
+  string check_in_date = 10;
+  string check_out_date = 11;
+  repeated AdditionalService additional_services = 12;
+  string special_notes = 13;
+}
+
+message GetMyBookingsRequest {
+  string customer_id = 1;
+}
+
+message GetAllBookingsRequest {
+  string status = 1;      // optional filter
+  string start_date = 2;  // optional filter
+  string end_date = 3;    // optional filter
+}
+
+message BookingIdRequest {
+  string id = 1;
+}
+
+message ApproveBookingRequest {
+  string id = 1;
+  string admin_id = 2;
+}
+
+message RejectBookingRequest {
+  string id = 1;
+  string admin_id = 2;
+  string rejection_reason = 3;
+}
+
+message UpdateStatusRequest {
+  string id = 1;
+  string status = 2;
+}
+
+message BookingResponse {
+  bool success = 1;
+  string message = 2;
+  Booking data = 3;
+}
+
+message BookingListResponse {
+  bool success = 1;
+  string message = 2;
+  int32 count = 3;
+  repeated Booking data = 4;
+}

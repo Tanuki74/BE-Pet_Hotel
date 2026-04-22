@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package report;
+
+// =====================================================
+// REPORT SERVICE - Fitur 6 Admin (Laporan Bulanan)
+// =====================================================
+service ReportService {
+  rpc GetDashboardSummary (EmptyRequest) returns (DashboardResponse);
+  rpc GetMonthlyReport (MonthlyReportRequest) returns (MonthlyReportResponse);
+  rpc GetRevenueTrend (EmptyRequest) returns (RevenueTrendResponse);
+  rpc GetTopRooms (EmptyRequest) returns (TopRoomsResponse);
+}
+
+message EmptyRequest {}
+
+message MonthlyReportRequest {
+  int32 month = 1;
+  int32 year = 2;
+}
+
+message MonthlySummary {
+  string period = 1;
+  int32 total_bookings = 2;
+  int32 pending_bookings = 3;
+  int32 approved_bookings = 4;
+  int32 rejected_bookings = 5;
+  int32 completed_bookings = 6;
+  int32 cancelled_bookings = 7;
+  double total_revenue = 8;
+  double potential_revenue = 9;
+}
+
+message MonthlyReportResponse {
+  bool success = 1;
+  string message = 2;
+  MonthlySummary summary = 3;
+}
+
+message DashboardData {
+  int32 total_bookings = 1;
+  int32 pending_approvals = 2;
+  int32 today_bookings = 3;
+  int32 monthly_bookings = 4;
+  double monthly_revenue = 5;
+}
+
+message DashboardResponse {
+  bool success = 1;
+  string message = 2;
+  DashboardData data = 3;
+}
+
+message RevenueTrendItem {
+  string period = 1;
+  int32 month = 2;
+  int32 year = 3;
+  double total_revenue = 4;
+  int32 total_bookings = 5;
+}
+
+message RevenueTrendResponse {
+  bool success = 1;
+  string message = 2;
+  repeated RevenueTrendItem data = 3;
+}
+
+message TopRoomItem {
+  string room_id = 1;
+  string room_name = 2;
+  int32 total_bookings = 3;
+  double total_revenue = 4;
+}
+
+message TopRoomsResponse {
+  bool success = 1;
+  string message = 2;
+  repeated TopRoomItem data = 3;
+}
