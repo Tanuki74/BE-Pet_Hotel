@@ -12,6 +12,7 @@ from routers.auth_router import router as auth_router
 from routers.room_router import router as room_router
 from routers.booking_router import router as booking_router
 from routers.report_router import router as report_router
+from routers.service_router import router as service_router
 
 app = FastAPI(
 
@@ -33,6 +34,7 @@ app.include_router(auth_router)
 app.include_router(room_router)
 app.include_router(booking_router)
 app.include_router(report_router)
+app.include_router(service_router)
 
 @app.get("/health")
 async def health_check():

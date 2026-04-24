@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package service_management;
+
+// ==========================================
+// MASTER LAYANAN TAMBAHAN (Admin Feature)
+// ==========================================
+service ServiceManagement {
+  // Admin
+  rpc CreateService (ServiceRequest) returns (ServiceResponse);
+  rpc UpdateService (UpdateServiceRequest) returns (ServiceResponse);
+  rpc DeleteService (ServiceIdRequest) returns (ServiceResponse);
+  
+  // Public/Customer
+  rpc ListServices (EmptyRequest) returns (ServiceListResponse);
+  rpc GetServiceById (ServiceIdRequest) returns (ServiceResponse);
+}
+
+message EmptyRequest {}
+
+message Service {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+message ServiceRequest {
+  string name = 1;
+  string description = 2;
+  double price = 3;
+}
+
+message UpdateServiceRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+}
+
+message ServiceIdRequest {
+  string id = 1;
+}
+
+message ServiceResponse {
+  bool success = 1;
+  string message = 2;
+  Service data = 3;
+}
+
+message ServiceListResponse {
+  bool success = 1;
+  string message = 2;
+  repeated Service data = 3;
+}
