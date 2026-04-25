@@ -14,6 +14,8 @@ from services.booking_service import BookingServiceServicer
 from services.report_service import ReportServiceServicer
 from services.service_management_service import ServiceManagementServicer
 from generated import service_management_pb2_grpc
+from services.profile_service import ProfileServiceServicer
+from generated import profile_pb2_grpc
 
 def serve():
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
@@ -23,6 +25,7 @@ def serve():
     pet_hotel_pb2_grpc.add_BookingServiceServicer_to_server(BookingServiceServicer(), server)
     pet_hotel_pb2_grpc.add_ReportServiceServicer_to_server(ReportServiceServicer(), server)
     service_management_pb2_grpc.add_ServiceManagementServicer_to_server(ServiceManagementServicer(), server)
+    profile_pb2_grpc.add_ProfileServiceServicer_to_server(ProfileServiceServicer(), server)
 
 
     grpc_port = os.getenv("GRPC_PORT")
