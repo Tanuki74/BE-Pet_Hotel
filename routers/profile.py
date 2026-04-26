@@ -5,7 +5,7 @@ from services.grpc_channel import get_grpc_channel
 from generated import profile_pb2, profile_pb2_grpc
 import grpc
 
-router = APIRouter(prefix="/api/profile", tags=["Profile"])
+router = APIRouter(prefix="/api/v1/profile", tags=["Profile"])
 
 class ProfileUpdateRequest(BaseModel):
     name: str
