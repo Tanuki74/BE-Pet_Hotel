@@ -1,3 +1,18 @@
+import bcrypt
+# Patch bcrypt for passlib compatibility on Python 3.13+
+if not hasattr(bcrypt, "__about__"):
+    bcrypt.__about__ = type("about", (object,), {"__version__": bcrypt.__version__})
+
+# Patch bcrypt.hashpw to avoid ValueError on passwords > 72 characters
+_original_hashpw = bcrypt.hashpw
+def _patched_hashpw(password, salt):
+    if isinstance(password, str):
+        password = password.encode("utf-8")
+    if len(password) > 72:
+        password = password[:72]
+    return _original_hashpw(password, salt)
+bcrypt.hashpw = _patched_hashpw
+
 from passlib.context import CryptContext
 import os
 from datetime import datetime, timedelta
