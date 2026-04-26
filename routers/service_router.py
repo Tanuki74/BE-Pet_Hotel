@@ -3,7 +3,6 @@ from pydantic import BaseModel, Field
 from typing import Optional, List
 from services.grpc_channel import get_service_management_stub
 from generated import service_management_pb2
-from app.jwt_helper import get_current_user # Asumsi helper ini ada untuk auth
 
 router = APIRouter(prefix="/api/v1/services", tags=["services"])
 
