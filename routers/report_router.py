@@ -10,10 +10,9 @@ from typing import Optional
 
 from generated import report_pb2, report_pb2_grpc
 from app.jwt_helper import verify_token, is_admin
+from services.grpc_channel import get_report_stub
 
-router = APIRouter(prefix="/api/reports", tags=["Report"])
-
-GRPC_REPORT_HOST = os.getenv("GRPC_REPORT_HOST", "localhost:50056")
+router = APIRouter(prefix="/api/v1/reports", tags=["Report"])
 
 
 def get_current_user(authorization: str = Header(None)) -> dict:
@@ -31,14 +30,9 @@ def require_admin(user: dict = Depends(get_current_user)) -> dict:
     return user
 
 
-def get_grpc_stub():
-    channel = grpc.insecure_channel(GRPC_REPORT_HOST)
-    return report_pb2_grpc.ReportServiceStub(channel)
-
-
 @router.get("/dashboard")
 def get_dashboard(admin: dict = Depends(require_admin)):
-    stub = get_grpc_stub()
+    stub = get_report_stub()
     resp = stub.GetDashboardSummary(report_pb2.EmptyRequest())
     if not resp.success:
         raise HTTPException(500, resp.message)
@@ -60,7 +54,7 @@ def get_monthly_report(
     year: int = Query(..., ge=2020, le=2100),
     admin: dict = Depends(require_admin)
 ):
-    stub = get_grpc_stub()
+    stub = get_report_stub()
     req = report_pb2.MonthlyReportRequest(month=month, year=year)
     resp = stub.GetMonthlyReport(req)
     if not resp.success:
@@ -84,7 +78,7 @@ def get_monthly_report(
 
 @router.get("/revenue-trend")
 def get_revenue_trend(admin: dict = Depends(require_admin)):
-    stub = get_grpc_stub()
+    stub = get_report_stub()
     resp = stub.GetRevenueTrend(report_pb2.EmptyRequest())
     if not resp.success:
         raise HTTPException(500, resp.message)
@@ -105,7 +99,7 @@ def get_revenue_trend(admin: dict = Depends(require_admin)):
 
 @router.get("/top-rooms")
 def get_top_rooms(admin: dict = Depends(require_admin)):
-    stub = get_grpc_stub()
+    stub = get_report_stub()
     resp = stub.GetTopRooms(report_pb2.EmptyRequest())
     if not resp.success:
         raise HTTPException(500, resp.message)

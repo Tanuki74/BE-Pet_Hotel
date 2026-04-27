@@ -7,18 +7,10 @@ import os
 import grpc
 from fastapi import APIRouter, HTTPException, Query
 from typing import Optional
-
 from generated import room_view_pb2, room_view_pb2_grpc
+from services.grpc_channel import get_room_view_stub
 
-router = APIRouter(prefix="/api/rooms", tags=["Room View"])
-
-GRPC_ROOM_VIEW_HOST = os.getenv("GRPC_ROOM_VIEW_HOST", "localhost:50054")
-
-
-def get_grpc_stub():
-    channel = grpc.insecure_channel(GRPC_ROOM_VIEW_HOST)
-    return room_view_pb2_grpc.RoomViewServiceStub(channel)
-
+router = APIRouter(prefix="/api/v1/rooms_view", tags=["Room View"])
 
 def room_to_dict(room) -> dict:
     return {
@@ -44,7 +36,7 @@ def get_available_rooms(
     sort_by: Optional[str] = Query(None, description="price_asc|price_desc"),
 ):
     """Public endpoint - tidak perlu login."""
-    stub = get_grpc_stub()
+    stub = get_room_view_stub()
     req = room_view_pb2.GetRoomsRequest(
         pet_type=pet_type or "",
         min_price=min_price or 0,
@@ -63,7 +55,7 @@ def get_available_rooms(
 
 @router.get("/{room_id}")
 def get_room_detail(room_id: str):
-    stub = get_grpc_stub()
+    stub = get_room_view_stub()
     resp = stub.GetRoomById(room_view_pb2.RoomIdRequest(id=room_id))
     if not resp.success:
         raise HTTPException(404, resp.message)
