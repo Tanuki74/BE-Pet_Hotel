@@ -2,6 +2,9 @@
 gRPC implementation untuk RoomViewService.
 Fitur 3 Customer: Lihat Daftar Kamar Tersedia
 NOTE: Ini READ-ONLY. Tabel 'rooms' dikelola oleh Banny.
+
+DB columns: id, room_number, type, price, status, description, image, created_at, updated_at
+Proto fields: id, name, description, capacity, price_per_day, pet_type, facilities, photos, is_available, status, created_at
 """
 import grpc
 from database.supabase_client import get_supabase
@@ -10,17 +13,18 @@ from generated import room_view_pb2, room_view_pb2_grpc
 
 
 def room_to_proto(row: dict) -> room_view_pb2.Room:
+    """Map actual DB row to proto Room message."""
     return room_view_pb2.Room(
         id=str(row.get("id", "")),
-        name=row.get("name", "") or "",
+        name=row.get("room_number", "") or "",           # DB: room_number -> Proto: name
         description=row.get("description", "") or "",
-        capacity=int(row.get("capacity", 0)),
-        price_per_day=float(row.get("price_per_day", 0)),
-        pet_type=row.get("pet_type", "") or "",
-        facilities=row.get("facilities", []) or [],
-        photos=row.get("photos", []) or [],
-        is_available=bool(row.get("is_available", False)),
-        status=row.get("status", "active"),
+        capacity=0,                                       # Not in DB, default 0
+        price_per_day=float(row.get("price", 0)),         # DB: price -> Proto: price_per_day
+        pet_type=row.get("type", "") or "",               # DB: type -> Proto: pet_type
+        facilities=[],                                    # Not in DB
+        photos=[row["image"]] if row.get("image") else [],# DB: image (single) -> Proto: photos (list)
+        is_available=(row.get("status", "") == "available"),# Derive from status
+        status=row.get("status", "available"),
         created_at=str(row.get("created_at", "")),
     )
 
@@ -36,24 +40,24 @@ class RoomViewServicer(room_view_pb2_grpc.RoomViewServiceServicer):
             query = (
                 self.db.table("rooms")
                 .select("*")
-                .eq("is_available", True)
-                .eq("status", "active")
+                .eq("status", "available")              # Use actual DB column
             )
 
-            # Filter pet type (include 'all' as match)
+            # Filter pet type using 'type' column
             if request.pet_type:
-                query = query.in_("pet_type", [request.pet_type, "all"])
+                query = query.in_("type", [request.pet_type, "all"])
 
+            # Price filtering uses 'price' column
             if request.min_price > 0:
-                query = query.gte("price_per_day", request.min_price)
+                query = query.gte("price", request.min_price)
             if request.max_price > 0:
-                query = query.lte("price_per_day", request.max_price)
+                query = query.lte("price", request.max_price)
 
-            # Sorting
+            # Sorting uses 'price' column
             if request.sort_by == "price_asc":
-                query = query.order("price_per_day", desc=False)
+                query = query.order("price", desc=False)
             elif request.sort_by == "price_desc":
-                query = query.order("price_per_day", desc=True)
+                query = query.order("price", desc=True)
             else:
                 query = query.order("created_at", desc=True)
 
